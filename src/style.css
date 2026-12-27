@@ -41,6 +41,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 #screen.shade{background:rgba(24,7,9,.93)}
 .title{margin:auto auto auto 0;padding:24px clamp(20px,6vw,90px);max-width:620px;display:grid;gap:18px;justify-items:start}
 .title h1{font-size:clamp(76px,11.5vw,160px);line-height:.76;letter-spacing:-.02em;text-shadow:0 4px 30px rgba(0,0,0,.6)}
+.title .plain{color:var(--bone);text-shadow:0 0 4px #000,0 1px 10px #000}
 .title p{font-size:22px;max-width:24em;text-shadow:0 1px 12px #000}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
 .panel{margin:auto;padding:26px 20px;width:min(1000px,100%);display:grid;gap:20px}
@@ -60,6 +61,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .side{padding:0 18px;border-radius:6px;box-shadow:inset 0 0 0 2px #8a5a52;min-height:52px}.side:not(:disabled):hover{background:var(--wine)}.side:disabled{color:#8a6a63;box-shadow:inset 0 0 0 2px #4a2826}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;font-size:18px;color:var(--dim)}
 .stats b{display:block;font:800 48px/1 "Grenze Gotisch",serif;color:var(--bone)}
+.scores{display:grid;gap:6px;padding:0;margin:0;list-style:none;font-size:20px;color:var(--dim)}
+.scores li{display:grid;grid-template-columns:3em 1fr auto;align-items:baseline;gap:12px;padding:2px 10px;border-radius:6px}
+.scores b{font:800 34px/1 "Grenze Gotisch",serif;color:var(--gold);text-align:right}
+.scores .mine{background:var(--wine);color:var(--bone)}
 .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 34px;padding:0;margin:0;list-style:none;font-size:19px}
 .rules+.bar{position:sticky;bottom:12px}
 .rules b{display:block;font-size:22px}
@@ -78,5 +83,5 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
   #soul i{width:13px;height:13px}#soul{gap:2px}#where{font-size:16px}#boss{position:absolute;top:58px;left:15vw;width:70vw}#hud{padding:8px 10px;gap:6px}
   #charms{gap:3px}#charms button{width:33px;min-height:33px;height:33px;padding:6px}
 }
-@media(max-height:480px){.title{gap:10px}.title h1{font-size:28vh}.title p{font-size:18px;max-width:17em}.card{min-height:0;padding:12px}.card svg{width:34px;height:34px}.card h3{font-size:25px}.card p{font-size:17px}.panel{gap:10px;padding:12px 18px}.panel h2{font-size:38px}#hint{bottom:46px;font-size:17px;padding:5px 14px}}
+@media(max-height:480px){.title{gap:10px}.title h1{font-size:28vh}.title p{font-size:18px;max-width:17em}.card{min-height:0;padding:12px}.card svg{width:34px;height:34px}.card h3{font-size:25px}.card p{font-size:17px}.panel{gap:10px;padding:12px 18px}.panel h2{font-size:38px}.scores{gap:0;font-size:18px}.scores b{font-size:26px}#hint{bottom:46px;font-size:17px;padding:5px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

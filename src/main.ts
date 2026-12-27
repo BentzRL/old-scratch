@@ -10,9 +10,10 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const screen = $("screen"), hud = $("hud"), hintBox = $("hint"), tip = $("tip"), flash = $("flash");
 
 // ---- what the browser remembers ----
-interface Saved { run: Run | null; heat: number; best: number; wins: number; seen: string[]; muted: boolean }
+interface Score { chips: number; rack: number; heat: number; won: boolean; at: number }
+interface Saved { run: Run | null; heat: number; best: number; wins: number; seen: string[]; muted: boolean; scores: Score[] }
 const KEY = "old-scratch-1";
-const store: Saved = { run: null, heat: 0, best: 0, wins: 0, seen: [], muted: false };
+const store: Saved = { run: null, heat: 0, best: 0, wins: 0, seen: [], muted: false, scores: [] };
 // Storage can be switched off in private windows; the game then simply forgets.
 try { Object.assign(store, JSON.parse(localStorage.getItem(KEY) ?? "{}")); } catch { /* nothing saved */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* not allowed to save */ } };
@@ -46,10 +47,12 @@ const hide = () => { screen.innerHTML = ""; };
 function title() {
   sim = null; shop = null; paused = false; hud.hidden = true; $("charms").innerHTML = ""; hint(null); tip.hidden = true;
   stage.clearBalls(); fx.clear(); stage.setTable(2, []); stage.showTable(false); posed = pose(); sound.heat = 0;
+  const top = store.scores.length ? `<button class="plain" id="scores">High scores</button>` : "";
   const heat = store.wins ? `<button class="plain" id="heat">Heat ${store.heat}</button>` : "";
   show(`<div class="title"><h1>Old Scratch</h1><p>You are the cue ball. The Devil owns the table, and everyone on it works for him. Sink the lot.</p>
-    <div class="row">${store.run ? `<button class="go" id="resume">Back to rack ${store.run.rack + 1}</button><button class="plain" id="play">New game</button>` : `<button class="go" id="play">Break</button>`}<button class="plain" id="help">How to play</button>${heat}</div></div>`, false, {
+    <div class="row">${store.run ? `<button class="go" id="resume">Back to rack ${store.run.rack + 1}</button><button class="plain" id="play">New game</button>` : `<button class="go" id="play">Break</button>`}<button class="plain" id="help">How to play</button>${top}${heat}</div></div>`, false, {
     play: () => begin(newRun(Math.floor(Math.random() * 1e9), store.heat)), help: () => help(title),
+    ...(top ? { scores: () => scores(title, -1) } : {}),
     ...(store.run ? { resume: () => begin(store.run!) } : {}),
     ...(store.wins ? { heat: () => { store.heat = (store.heat + 1) % (Math.min(5, store.wins) + 1); save(); title(); } } : {}),
   });
@@ -66,6 +69,11 @@ const RULES: [string, string][] = [
 function help(back: () => void) {
   show(`<div class="panel"><h2>House rules</h2><ul class="rules">${RULES.map(([h, t]) => `<li><b>${h}</b>${t}</li>`).join("")}</ul>
     <div class="bar"><button class="go" id="ok">Got it</button></div></div>`, true, { ok: back });
+}
+function scores(back: () => void, mine: number) {
+  const row = (s: Score, i: number) => `<li${i === mine ? ` class="mine"` : ""}><b>${s.chips}</b><span>${s.won ? "Beat the Devil" : `Fell on rack ${s.rack}`}${s.heat ? `, heat ${s.heat}` : ""}</span><time>${new Date(s.at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</time></li>`;
+  show(`<div class="panel"><header><h2>High scores</h2><p>Chips earned in one game</p></header><ol class="scores">${store.scores.map(row).join("")}</ol>
+    <div class="bar"><button class="go" id="ok">Back</button></div></div>`, true, { ok: back });
 }
 function pause() {
   paused = true; tip.hidden = true;
@@ -108,13 +116,26 @@ function bar() {
     next: () => { run.rack++; rack(); },
   });
 }
+/** Puts the finished run on the high scores and returns its place from 0, or -1 if it missed the list. */
+function record(won: boolean) {
+  if (!run.earned) return -1;
+  const s: Score = { chips: run.earned, rack: run.rack + 1, heat: run.heat, won, at: Date.now() };
+  store.scores = [...store.scores, s].sort((a, b) => b.chips - a.chips).slice(0, 5);
+  return store.scores.indexOf(s);
+}
 function over(won: boolean) {
+  const place = record(won);
   store.run = null; if (won) { store.wins++; store.heat = Math.min(5, Math.max(store.heat, run.heat + 1)); } save();
   hud.hidden = true; hint(null); $("charms").innerHTML = "";
+  result(won, place);
+}
+function result(won: boolean, place: number) {
+  const ranked = place === 0 ? " New high score!" : place > 0 ? ` Number ${place + 1} on your high scores.` : "";
   const stat = (n: number | string, t: string) => `<div><b>${n}</b>${t}</div>`;
-  show(`<div class="panel"><header><div><h2>${won ? "You beat the Devil" : "He keeps your soul"}</h2><p>${won ? `The table is yours. He wants a rematch at heat ${store.heat}: more balls, tougher bosses.` : `You fell on rack ${run.rack + 1} of ${RACKS.length}. Your best is rack ${store.best}.`}</p></div></header>
+  show(`<div class="panel"><header><div><h2>${won ? "You beat the Devil" : "He keeps your soul"}</h2><p>${won ? `The table is yours. He wants a rematch at heat ${store.heat}: more balls, tougher bosses.` : `You fell on rack ${run.rack + 1} of ${RACKS.length}. Your best is rack ${store.best}.`}${ranked}</p></div></header>
     <div class="stats">${stat(run.shots, "shots taken")}${stat(run.sunk, "balls sunk")}${stat(run.earned, "chips earned")}${stat(run.bestShot, "chips in one shot")}</div>
-    <div class="bar"><button class="go" id="play">Rack them up</button><button class="plain" id="home">Title screen</button></div></div>`, true, {
+    <div class="bar"><button class="go" id="play">Rack them up</button><div class="row">${store.scores.length ? `<button class="plain" id="scores">High scores</button>` : ""}<button class="plain" id="home">Title screen</button></div></div></div>`, true, {
+    ...(store.scores.length ? { scores: () => scores(() => result(won, place), place) } : {}),
     play: () => begin(newRun(Math.floor(Math.random() * 1e9), store.heat)), home: title,
   });
 }
