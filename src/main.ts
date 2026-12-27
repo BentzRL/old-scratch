@@ -143,7 +143,9 @@ function result(won: boolean, place: number) {
 // ---- HUD ----
 function hint(t: string | null) { hintBox.hidden = !t; if (t) hintBox.textContent = t; }
 function refresh() {
-  $("soul").innerHTML = Array.from({ length: run.maxSoul }, (_, i) => `<i class="${i < run.soul ? "" : "gone"}"></i>`).join("");
+  const balls = Array.from({ length: run.maxSoul }, (_, i) => `<i class="${i < run.soul ? "" : "gone"}"></i>`).join("");
+  $("soul").innerHTML = `<p>Soul <b>${Math.max(0, run.soul)}</b></p><div>${balls}</div>`;
+  $("soul").classList.toggle("low", run.soul <= 2);
   $("soul").setAttribute("aria-label", `${run.soul} of ${run.maxSoul} soul`);
   $("chips").textContent = `${run.chips} chips`;
   const boss = sim?.enemies.find(isBoss), box = $("boss"), label = $("where").querySelector("b")!;
@@ -187,7 +189,7 @@ function onEvent(e: Ev) {
     case "summon": fx.burst(e.b.x, e.b.y, "#ff7a1a", 16, 5, 0.1); fx.ring(e.b.x, e.b.y, 1.1, "#ff7a1a", 0.35); break;
     case "spin": sound.lunge(); fx.ring(10, 5, 9, "#ffcf5a", 0.8, 0.3); fx.pop(e.b.x, e.b.y, "Spin!", "#ffcf5a", 44); break;
     case "split": fx.ring(e.b.x, e.b.y, 1, "#8fd0ff", 0.3); break;
-    case "hurt": sound.hurt(); refresh(); fx.pop(e.x, e.y, `-${e.n} soul`, "#ff5a3a", 36, 26); stage.shake = Math.max(stage.shake, 0.35); flash.animate([{ opacity: 1 }, { opacity: 0 }], 450); break;
+    case "hurt": sound.hurt(); refresh(); $("soul").animate([{ transform: "scale(1.5)" }, { transform: "none" }], 450); fx.pop(e.x, e.y, `-${e.n} soul`, "#ff5a3a", 36, 26); stage.shake = Math.max(stage.shake, 0.35); flash.animate([{ opacity: 1 }, { opacity: 0 }], 450); break;
     case "shield": sound.block(); fx.pop(e.x, e.y, "Coat took it", "#8fd0ff", 32); fx.burst(e.x, e.y, "#8fd0ff", 20); break;
     case "heal": sound.heal(); refresh(); fx.pop(s.cue.alive ? s.cue.x : 10, s.cue.alive ? s.cue.y : 5, `+${e.n} soul`, "#7fe0a0", 34, 30); break;
     case "chips": if (e.label) fx.pop(e.x, e.y, e.label, "#ffcf5a", 34, 24); fx.pop(e.x, e.y, `+${e.n}`, "#ffcf5a", 25, -8); break;

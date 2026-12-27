@@ -17,8 +17,13 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 
 #hud{position:fixed;inset:0 0 auto;height:60px;padding:8px 14px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;pointer-events:none}
 #hud button{pointer-events:auto}
-#soul{display:flex;gap:4px;flex-wrap:wrap}
-#soul i{width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f0e4cc 45%,#b09a78);transition:.25s}
+#soul{transform-origin:top left}
+#soul p{font:700 25px/1 "Grenze Gotisch",serif;white-space:nowrap}
+#soul b{font-size:36px;line-height:28px}
+#soul div{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+#soul.low p{color:#ff5a3a}
+#soul.low i:not(.gone){background:radial-gradient(circle at 35% 30%,#ffd0c0,#ff5a3a 45%,#8f1a10)}
+#soul i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#f0e4cc 45%,#b09a78);transition:.25s}
 #soul i.gone{background:none;box-shadow:inset 0 0 0 2px #7d5d55;transform:scale(.8)}
 #where{text-align:center;font-size:18px}
 #where b{font-weight:600}
@@ -80,7 +85,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
   .card.sold{min-height:74px;display:grid;grid-template:none}
   .panel{gap:15px;padding:20px 16px}.stats{grid-template-columns:1fr 1fr}.rules{grid-template-columns:1fr;gap:10px}
   .bar .go{width:100%}.side{flex:1 1 40%;padding:0 8px;font-size:18px}
-  #soul i{width:13px;height:13px}#soul{gap:2px}#where{font-size:16px}#boss{position:absolute;top:58px;left:15vw;width:70vw}#hud{padding:8px 10px;gap:6px}
+  #soul i{width:13px;height:13px}#soul div{gap:2px}#where{font-size:16px}#boss{position:absolute;top:58px;left:15vw;width:70vw}#hud{padding:8px 10px;gap:6px}
   #charms{gap:3px}#charms button{width:33px;min-height:33px;height:33px;padding:6px}
 }
 @media(max-height:480px){.title{gap:10px}.title h1{font-size:28vh}.title p{font-size:18px;max-width:17em}.card{min-height:0;padding:12px}.card svg{width:34px;height:34px}.card h3{font-size:25px}.card p{font-size:17px}.panel{gap:10px;padding:12px 18px}.panel h2{font-size:38px}.scores{gap:0;font-size:18px}.scores b{font-size:26px}#hint{bottom:46px;font-size:17px;padding:5px 14px}}
